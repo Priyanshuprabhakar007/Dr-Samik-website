@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Explore the private design prototype of Dr. Samik Sharma's plastic, aesthetic and reconstructive surgery practice in Mohali.">
+<meta name="theme-color" content="#781c3e">
+<title>Dr. Samik Sharma — Artistry meets anatomy</title>
+<link rel="icon" type="image/svg+xml" href="assets/ss-aesthetics-logo.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./admin.css">
+<link rel="preload" href="fonts/editorial-regular.otf" as="font" type="font/otf" crossorigin>
+</head>
+<body>
+<a class="skip-link" href="#procedures">Skip to procedures</a><div class="scroll-progress" aria-hidden="true"></div>
+<header id="header">
+  <a class="brand" href="#home" aria-label="Dr. Samik Sharma home"><img class="brand-logo" src="assets/ss-aesthetics-logo.svg" alt="SS Aesthetics"><div class="brand-wordmark"><strong>SAMIK SHARMA</strong><span>PLASTIC &amp; AESTHETIC SURGERY</span></div></a>
+  <span class="header-rule" aria-hidden="true"></span>
+  <nav class="nav" aria-label="Main navigation"><a href="#procedures">Procedures</a><a href="#journey">Patient journey</a><a href="#about">About</a><a href="#faqs">FAQs</a></nav>
+  <button class="button primary header-cta" data-book>Book consultation</button>
+  <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main id="homeView">
+  <section id="home" class="hero" aria-label="Welcome">
+    <div class="hero-main">
+      <div class="hero-shape" aria-hidden="true"></div>
+      <div class="hero-portrait" id="heroPortrait" aria-hidden="true">
+        <div class="hero-image chosen" data-photo="0" style="--photo:url('assets/editorial-face-assessment.webp')"></div>
+        <div class="hero-image" data-photo="1" style="--photo:url('assets/editorial-body-assessment.webp')"></div>
+        <div class="hero-image" data-photo="2" style="--photo:url('assets/editorial-reconstructive-assessment.webp')"></div>
+        <div class="hero-image" data-photo="3" style="--photo:url('assets/editorial-hair-assessment.webp')"></div>
+      </div>
+      <div class="hero-copy">
+        <span class="eyebrow">THE ART &amp; SCIENCE OF SURGERY</span>
+        <h1 id="heroTitle"><span>Artistry</span><em>meets</em><span class="wine">anatomy.</span></h1>
+        <span class="small-line" aria-hidden="true"></span>
+        <p id="heroCopy">Plastic, aesthetic and reconstructive surgery. Care centred on you.</p>
+        <a class="button primary" href="#procedures">Explore procedures</a>
+      </div>
+      <a href="#procedure/rhinoplasty" class="hero-inset" id="insetLink" aria-label="Explore featured procedure">
+        <img id="insetPhoto" src="assets/clinical-rhinoplasty.webp" alt="Illustrative nasal profile examination for rhinoplasty">
+        <div class="inset-label"><small>FEATURED PROCEDURE</small><strong id="insetTitle">Rhinoplasty</strong></div>
+      </a>
+      <div class="hero-feature-tag"><span id="featureNumber">01</span><span> / 04</span><div class="feature-track"><i id="featureProgress"></i></div><button id="pauseCarousel" aria-label="Pause slideshow" title="Pause slideshow">Ⅱ</button></div>
+    </div>
+    <div class="hero-clinical"><img src="assets/clinical-theatre.webp" alt="Illustrative surgical team preparing instruments in an operating theatre"><div class="clinical-label">SURGICAL PRECISION</div></div>
+    <aside class="procedure-index" aria-label="Choose a procedure specialty">
+      <p class="eyebrow">EXPLORE BY SPECIALTY</p>
+      <h2>Procedure<br><em>index.</em></h2>
+      <div class="index-list" role="group" aria-label="Featured specialties">
+        <button class="index-row chosen" data-feature="0" aria-pressed="true"><span>Face</span><small>01</small></button>
+        <button class="index-row" data-feature="1" aria-pressed="false"><span>Body</span><small>02</small></button>
+        <button class="index-row" data-feature="2" aria-pressed="false"><span>Reconstructive</span><small>03</small></button>
+        <button class="index-row" data-feature="3" aria-pressed="false"><span>Hair &amp; skin</span><small>04</small></button>
+      </div>
+      <div class="index-feature" aria-live="polite">
+        <span id="heroEyebrow" class="eyebrow">FEATURED / FACE</span>
+        <h3 id="featureTitle">Rhinoplasty</h3>
+        <a id="featureLink" href="#procedure/rhinoplasty" class="text-link">Explore treatment</a>
+      </div>
+    </aside>
+  </section>
+  <section class="curated content-width" aria-labelledby="curatedTitle">
+    <div class="curated-heading reveal"><span class="eyebrow">THE PROCEDURE EDIT</span><h2 id="curatedTitle">Surgery,<br><em>thoughtfully<br>considered.</em></h2><div class="curated-controls"><button id="curatedPrev" aria-label="Previous procedures">‹</button><button id="curatedNext" aria-label="Next procedures">›</button><span id="curatedIndex">01 / 03</span></div></div>
+    <div class="curated-track" id="curatedTrack" aria-label="Featured procedure collection"></div>
+  </section>
+  <section id="procedures" class="catalogue section">
+    <div class="content-width">
+      <div class="section-head reveal"><div><p class="eyebrow">FIND YOUR PROCEDURE</p><h2>Care shaped<br><em>around you.</em></h2></div><p>A considered approach to plastic, aesthetic and reconstructive surgery. Explore the areas of care and start with an individual consultation.</p></div>
+      <div class="catalogue-tools reveal"><div class="filters" role="group" aria-label="Filter procedures">
+        <button class="selected" data-category="All" aria-pressed="true">All procedures</button><button data-category="Face" aria-pressed="false">Face</button><button data-category="Body" aria-pressed="false">Body</button><button data-category="Reconstructive" aria-pressed="false">Reconstructive</button><button data-category="Hair & skin" aria-pressed="false">Hair &amp; skin</button>
+      </div><label class="search-box"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="procedureSearch" type="search" placeholder="Search procedures" aria-label="Search procedures"></label></div>
+      <div id="resultCount" class="results-count" aria-live="polite"></div>
+      <div class="procedure-grid" id="procedureGrid"></div>
+      <div class="center"><button class="button outline" id="catalogueBtn">View all procedures</button></div>
+    </div>
+  </section>
+  <section id="journey" class="journey section">
+    <div class="content-width journey-layout">
+      <div class="journey-visual reveal" id="journeyVisual"><div class="journey-photo-frame"><img id="journeyPhoto" src="assets/clinical-consultation.webp" alt="Illustrative clinician and patient discussing an anatomical model"></div><div class="journey-marker" id="journeyMarker">01</div><p class="eyebrow visual-caption">INDIVIDUALISED CARE</p></div>
+      <div class="journey-copy reveal"><p class="eyebrow">YOUR SURGICAL JOURNEY</p><h2>Every decision<br><em>begins with you.</em></h2><p class="body-copy">Understand your choices from the first consultation through a carefully planned recovery.</p><div class="journey-list" role="group" aria-label="Stages of the patient journey">
+        <button class="journey-step chosen" data-step="0" aria-pressed="true"><span>01</span><strong>Consultation</strong><small>+</small></button>
+        <button class="journey-step" data-step="1" aria-pressed="false"><span>02</span><strong>Individual planning</strong><small>+</small></button>
+        <button class="journey-step" data-step="2" aria-pressed="false"><span>03</span><strong>Treatment &amp; follow-up</strong><small>+</small></button>
+      </div><div class="journey-description" id="journeyDescription" aria-live="polite">Discuss goals, concerns and your medical history. Learn which options may be suitable and ask questions in an unhurried consultation.</div><button class="button light" data-book>Plan a consultation</button></div>
+    </div>
+  </section>
+  <section id="about" class="about section">
+    <div class="content-width about-layout">
+      <div class="doctor-portrait reveal"><img src="assets/doctor.webp" alt="Dr. Samik Sharma in a navy suit"><span>DR. SAMIK SHARMA — MOHALI</span></div>
+      <div class="about-copy reveal"><p class="eyebrow">MEET YOUR SURGEON</p><h2>Dr. Samik<br><em>Sharma.</em></h2><p class="lead" data-doctor-role>Senior Consultant — Plastic &amp; Aesthetic Surgery</p><p class="body-copy" data-doctor-bio>MBBS, MS (General Surgery), DrNB (Plastic Surgery). With international fellowship training in plastic, reconstructive and facial aesthetic surgery, Dr. Sharma practises at Shalby Hospital, Mohali.</p>
+        <div class="credentials"><div><strong>15,000+</strong><span>Surgeries performed*</span></div><div><strong>UK</strong><span>Fellowship training</span></div></div><p class="source">*As reported in <a href="https://www.shalby.org/doctors/dr-samik-sharma/" target="_blank" rel="noopener">Shalby Hospital's official profile</a>. PMC 65743.</p><button class="button primary" data-book>Meet Dr. Sharma</button></div>
+    </div>
+  </section>
+  <section id="faqs" class="faqs section">
+    <div class="content-width faq-layout"><div class="reveal"><p class="eyebrow">PATIENT EDUCATION</p><h2>Make an<br><em>informed choice.</em></h2><p class="body-copy">A few questions to help you prepare for your consultation.</p></div><div class="faq-list reveal">
+      <details><summary>How do I know which procedure is right for me?</summary><p>Discuss your concerns and goals with your surgeon. Suitability depends on your health, anatomy, expectations and available treatment options.</p></details>
+      <details><summary>What should I bring to my first consultation?</summary><p>Bring your questions, relevant medical records and a list of medications. Discuss any medical conditions, previous procedures and concerns with your surgeon.</p></details>
+      <details><summary>What is the recovery process like?</summary><p>Recovery varies greatly by individual and procedure. Your surgical team will provide personalised instructions, follow-up plans and advice about symptoms that need attention.</p></details>
+      <details><summary>What about risks and alternatives?</summary><p>All surgical treatments have risks. Your surgeon will explain possible complications, expected limitations, alternatives and the benefits and risks of each option before any decision.</p></details>
+    </div></div>
+  </section>
+  <section id="contact" class="contact"><div class="content-width contact-layout reveal"><div><p class="eyebrow">YOUR NEXT STEP</p><h2>Let's start with<br><em>a conversation.</em></h2></div><div><p><span data-clinic-location>Shalby Hospital, Mohali</span><br><span data-clinic-phone>+91 98778 58039</span></p><div class="contact-actions"><button class="button light" data-book>Book consultation</button><a class="button outline-light" href="tel:+919877858039" data-clinic-call>Call the clinic</a></div></div></div></section>
+</main>
+<main id="detailView" hidden></main><main id="adminView" hidden></main>
+<footer><div class="content-width footer-grid"><a class="brand" href="#home"><img class="brand-logo" src="assets/ss-aesthetics-logo.svg" alt="SS Aesthetics"><div class="brand-wordmark"><strong>SAMIK SHARMA</strong><span>PLASTIC &amp; AESTHETIC SURGERY</span></div></a><div><strong>VISIT</strong><p><span data-clinic-location>Shalby Hospital, Mohali</span><br><span data-clinic-phone>+91 98778 58039</span></p></div><div><strong>CONNECT</strong><p><a href="https://www.instagram.com/plasticsurgery_forall/" target="_blank" rel="noopener">Instagram</a><br><a href="#admin">Admin panel</a></p></div><div class="footer-note">Private design prototype<br>Illustrative clinical imagery; not actual patients, procedures or outcomes.</div></div></footer>
+<div class="mobile-actions"><button data-book>Book consultation</button><a href="https://wa.me/919877858039" data-clinic-whatsapp target="_blank" rel="noopener">WhatsApp</a></div>
+<dialog id="bookingDialog" aria-labelledby="bookingTitle" aria-describedby="bookingIntro">
+  <form method="dialog"><button class="close booking-close" aria-label="Close consultation form" type="submit">×</button></form>
+  <div class="booking-header">
+    <span class="booking-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3v5m9-5v5M3.5 10h17m-12 5 2.3 2.3L15 13"/></svg></span>
+    <div><h2 id="bookingTitle">Book Appointment</h2><p class="booking-subtitle" id="bookingIntro">Quick &amp; easy plastic surgery consultation</p></div>
+  </div>
+  <form id="bookingForm" method="dialog" autocomplete="on">
+    <label for="bookingName">Patient name <span aria-hidden="true">*</span></label>
+    <div class="booking-input"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg><input id="bookingName" type="text" name="name" autocomplete="name" placeholder="Patient's full name" maxlength="100" required></div>
+    <label for="bookingPhone">Phone number <span aria-hidden="true">*</span></label>
+    <div class="booking-input"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3l2 5-2.2 2.2a14 14 0 0 0 5.5 5.5l2.2-2.2 5 2v3a2 2 0 0 1-2.1 2A18 18 0 0 1 3 5.6 2 2 0 0 1 5 3.5Z"/></svg><input id="bookingPhone" type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="Mobile or contact number" maxlength="24" required></div>
+    <div class="booking-field-row">
+      <div><label for="bookingAge">Age <span class="optional-label">(optional)</span></label><div class="booking-input"><input id="bookingAge" type="number" name="age" inputmode="numeric" min="0" max="120" placeholder="Age"></div></div>
+      <div><label for="bookingDate">Preferred date <span class="optional-label">(optional)</span></label><div class="booking-input booking-date"><input id="bookingDate" type="date" name="preferredDate" aria-label="Preferred date (optional)"></div></div>
+    </div>
+    <label for="bookingConcern">Concern or symptoms <span class="optional-label">(optional)</span></label>
+    <textarea id="bookingConcern" name="concern" rows="3" maxlength="500" autocomplete="off" placeholder="Briefly describe your concern, e.g. scar revision, facial surgery or hair restoration."></textarea>
+    <button class="button primary booking-submit" type="submit">Confirm appointment request</button>
+    <p id="bookingMessage" role="status" hidden></p>
+    <p class="booking-preview">Design preview — details are not saved or sent.</p>
+  </form>
+  <div class="booking-phone"><span>OR CALL THE CLINIC DIRECTLY</span><a href="tel:+919877858039" data-clinic-call><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3l2 5-2.2 2.2a14 14 0 0 0 5.5 5.5l2.2-2.2 5 2v3a2 2 0 0 1-2.1 2A18 18 0 0 1 3 5.6 2 2 0 0 1 5 3.5Z"/></svg><span data-clinic-phone>+91 98778 58039</span></a></div>
+</dialog>
+<script src="./admin.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

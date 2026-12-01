@@ -1,0 +1,207 @@
+'use strict';
+/* Owner-private design preview. This workspace intentionally does not collect patient data. */
+const builtInMedia=[
+ ['editorial-face-assessment.webp','Face specialty hero','Hero','Face'],
+ ['editorial-body-assessment.webp','Body specialty hero','Hero','Body'],
+ ['editorial-reconstructive-assessment.webp','Reconstructive specialty hero','Hero','Reconstructive'],
+ ['editorial-hair-assessment.webp','Hair & skin specialty hero','Hero','Hair & skin'],
+ ['clinical-rhinoplasty.webp','Rhinoplasty assessment','Procedure','Face'],
+ ['clinical-liposuction.webp','Liposuction planning','Procedure','Body'],
+ ['clinical-abdominoplasty.webp','Abdominoplasty planning','Procedure','Body'],
+ ['clinical-face-neck-lift.webp','Face & neck lift','Procedure','Face'],
+ ['clinical-scar-revision.webp','Scar revision','Procedure','Reconstructive'],
+ ['clinical-burn-reconstruction.webp','Burn reconstruction','Procedure','Reconstructive'],
+ ['clinical-eyelid-surgery.webp','Eyelid surgery','Procedure','Face'],
+ ['clinical-fat-grafting.webp','Fat grafting','Procedure','Body'],
+ ['clinical-microsurgery.webp','Microsurgery','Procedure','Reconstructive'],
+ ['clinical-fue.webp','FUE hair restoration','Procedure','Hair & skin'],
+ ['clinical-skin-assessment.webp','Skin assessment','Procedure','Hair & skin'],
+ ['clinical-consultation.webp','Patient consultation','Clinical','Care journey'],
+ ['clinical-planning.webp','Individual surgical planning','Clinical','Care journey'],
+ ['clinical-follow-up.webp','Follow-up consultation','Clinical','Care journey'],
+ ['clinical-theatre.webp','Operating theatre','Clinical','Surgical care'],
+ ['doctor.webp','Dr. Samik Sharma','Profile','Doctor portrait'],
+ ['ss-aesthetics-logo.svg','SS Aesthetics logo','Brand','Website branding']
+].map(([file,name,type,category])=>({file,name,type,category}));
+let mediaCatalog=[...builtInMedia],siteMedia={uploads:[],placements:{}},mediaState='loading',mediaFailure='';
+function validMedia(file,fallback){return mediaCatalog.some(m=>m.file===file)?file:fallback}
+function placement(key,local,fallback){return validMedia(siteMedia.placements[key],validMedia(local,fallback))}
+function mediaUrl(file){return 'assets/'+file}
+function useSiteMedia(data){siteMedia={uploads:Array.isArray(data.uploads)?data.uploads:[],placements:data.placements||{}};mediaCatalog=[...builtInMedia,...siteMedia.uploads.filter(m=>/^upload-[a-f0-9-]{36}\.(jpg|png|webp)$/.test(m.file))];mediaState='ready';mediaFailure='';if(typeof applySharedImages==='function')applySharedImages()}
+async function mediaRequest(path,options={}){
+ const r=await fetch(path,{...options,credentials:'same-origin',cache:'no-store'});let d;
+ try{d=await r.json()}catch{throw new Error('Media storage did not return a valid response. Please reload and try again.')}
+ if(!r.ok)throw new Error(d.error||'Media operation failed.');return d;
+}
+async function loadSiteMedia(){
+ try{useSiteMedia(await mediaRequest('/api/media'))}catch(e){mediaState='error';mediaFailure=e.message}
+ if(routeView==='admin'&&['media','homepage','procedures','overview','profile'].includes(activeAdminPage))renderAdminWorkspace(activeAdminPage);
+}
+async function saveSharedMedia(placements){const data=await mediaRequest('/api/media/placements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({placements})});useSiteMedia(data);return data}
+function mediaSlots(){return [
+ ...features.flatMap((f,i)=>[{key:'hero|'+i+'|photo',label:f.category+' — main hero',group:'Homepage hero',fallback:f.photo,local:settings.heroImages[i]?.photo},{key:'hero|'+i+'|inset',label:f.category+' — featured inset',group:'Homepage hero',fallback:f.inset,local:settings.heroImages[i]?.inset}]),
+ {key:'section|theatre',label:'Surgical precision — theatre photo',group:'Homepage hero',fallback:'clinical-theatre.webp'},
+ ...journeyStages.map((j,i)=>({key:'journey|'+i,label:['Consultation','Individual planning','Treatment & follow-up'][i],group:'Patient journey',fallback:j.photo})),
+ {key:'section|doctor',label:'Dr. Samik Sharma — portrait',group:'Doctor & branding',fallback:'doctor.webp'},
+ {key:'section|logo',label:'Website logo & favicon',group:'Doctor & branding',fallback:'ss-aesthetics-logo.svg'},
+ ...BASE.flatMap(b=>[{key:'proc|'+b.id+'|image',label:getProcedure(b.id).title+' — card image',group:'Procedure pages',fallback:b.image,local:settings.edits[b.id]?.image},{key:'proc|'+b.id+'|hero',label:getProcedure(b.id).title+' — detail hero',group:'Procedure pages',fallback:b.hero||b.image,local:settings.edits[b.id]?.hero}])
+]}
+function activeSlotImage(s){return placement(s.key,s.local,s.fallback)}
+
+const adminIcons={
+ overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ appointments:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/>',
+ homepage:'<path d="m3 10 9-7 9 7v10H3zm6 10v-7h6v7"/>',
+ procedures:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/>',
+ media:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/>',
+ faqs:'<path d="M20 11a8 8 0 0 1-8 8H5l2-4a8 8 0 1 1 13-4Z"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/>',
+ profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+ external:'<path d="M14 3h7v7m0-7-10 10M10 3H3v18h18v-7"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+ edit:'<path d="m15 4 5 5M4 20l5-1 12-12-5-5L4 15Z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 8-2 8-2 9h16c0-1-2-1-2-9M10 21h4"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'
+};
+const aIcon=(key,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(adminIcons[key]||adminIcons.overview)+'</svg>';
+const adminSections=[
+ ['overview','Overview','Workspace'],['appointments','Appointments','Workspace'],
+ ['homepage','Homepage & hero','Website content'],['procedures','Procedures','Website content'],['media','Image manager','Website content'],['faqs','FAQs','Website content'],['profile','Doctor & contact','Website content'],['settings','Site settings','Configuration']
+];
+const sampleAppointments=[
+ {id:'DEMO-001',name:'Sample patient 01',contact:'•••• 0101',concern:'Rhinoplasty consultation',age:'32',date:'Requested callback',status:'New',source:'Homepage popup'},
+ {id:'DEMO-002',name:'Sample patient 02',contact:'•••• 0102',concern:'Scar revision',age:'41',date:'Requested callback',status:'New',source:'Procedure page'},
+ {id:'DEMO-003',name:'Sample patient 03',contact:'•••• 0103',concern:'Body contouring',age:'36',date:'Date flexible',status:'Contacted',source:'Homepage popup'},
+ {id:'DEMO-004',name:'Sample patient 04',contact:'•••• 0104',concern:'Hair restoration',age:'28',date:'Date flexible',status:'Scheduled',source:'Procedure page'},
+ {id:'DEMO-005',name:'Sample patient 05',contact:'•••• 0105',concern:'Reconstructive consultation',age:'46',date:'Requested callback',status:'Completed',source:'Website button'},
+ {id:'DEMO-006',name:'Sample patient 06',contact:'•••• 0106',concern:'General consultation',age:'Not provided',date:'Date flexible',status:'New',source:'Website button'}
+];
+const demoAppointmentStorage='samik-admin-demo-status-v1';
+const allStatuses=['New','Contacted','Scheduled','Completed','Closed'];
+let appointmentChanges={};try{appointmentChanges=JSON.parse(localStorage.getItem(demoAppointmentStorage)||'{}')||{}}catch{}
+let activeAdminPage='overview',selectedDemoId=null,selectedProcedureId='rhinoplasty',adminToastTimer=null;
+function demoRows(){return sampleAppointments.map(a=>({...a,status:allStatuses.includes(appointmentChanges[a.id])?appointmentChanges[a.id]:a.status}))}
+function statusTag(status){return '<span class="ad-status ad-'+status.toLowerCase()+'">'+esc(status)+'</span>'}
+function adButton(label,icon='',primary=false,attrs=''){return '<button class="ad-btn '+(primary?'ad-primary':'')+'" '+attrs+'>'+(icon?aIcon(icon,17):'')+esc(label)+'</button>'}
+function adLink(label,href,icon='',primary=false){return '<a class="ad-btn '+(primary?'ad-primary':'')+'" href="'+esc(href)+'">'+(icon?aIcon(icon,17):'')+esc(label)+'</a>'}
+function adPanel(title,subtitle,inside,extra=''){return '<section class="ad-panel"><div class="ad-panel-head"><div><h2>'+esc(title)+'</h2>'+(subtitle?'<p>'+esc(subtitle)+'</p>':'')+'</div>'+extra+'</div>'+inside+'</section>'}
+function adField(label,id,value,opts={}){const tag=opts.area?'textarea':'input';const extra=opts.area?' rows="'+(opts.rows||4)+'"':' type="'+(opts.type||'text')+'"';return '<label class="ad-field" for="'+id+'"><span>'+esc(label)+'</span><'+tag+' id="'+id+'"'+extra+(opts.max?' maxlength="'+opts.max+'"':'')+(opts.type==='number'?' min="'+(opts.min||1)+'" max="'+(opts.maxValue||99)+'"':'')+(opts.area?'>'+esc(value)+'</textarea>':' value="'+esc(value)+'">')+'</label>'}
+function adSelect(label,id,options,current){return '<label class="ad-field" for="'+id+'"><span>'+esc(label)+'</span><select id="'+id+'">'+options.map(o=>'<option value="'+esc(o.value)+'"'+(String(o.value)===String(current)?' selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select></label>'}
+function mediaOptions(cat=null){const list=[...mediaCatalog].sort((a,b)=>Number(b.category===cat)-Number(a.category===cat));return list.map(m=>({value:m.file,label:m.name+(m.category===cat?'':' · '+m.category)}))}
+function adSave(message){const ok=saveSettings();adToast(ok?message+' Saved in this browser.':message+' Applied for this session; browser storage unavailable.',ok?'success':'warning')}
+function adToast(message,type='success'){let t=$('#adToast');if(!t)return;t.textContent=message;t.className='ad-toast '+type;t.hidden=false;clearTimeout(adminToastTimer);adminToastTimer=setTimeout(()=>{if(t.isConnected)t.hidden=true},4500)}
+function adStat(label,value,detail,icon,href){return '<a href="'+href+'" class="ad-stat"><div class="ad-stat-top"><span>'+esc(label)+'</span><span class="ad-stat-icon">'+aIcon(icon,19)+'</span></div><strong>'+esc(value)+'</strong><small>'+esc(detail)+'</small></a>'}
+function appointmentTable(rows,compact=false){
+ if(!rows.length)return '<div class="ad-empty">No matching sample enquiries.</div>';
+ return '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Sample patient</th><th>Interest</th><th>Status</th>'+(compact?'':'<th>Source</th>')+'<th>Action</th></tr></thead><tbody>'+rows.map(a=>'<tr><td><div class="ad-person"><span class="ad-avatar">'+esc(a.id.slice(-2))+'</span><div><strong>'+esc(a.name)+'</strong><small>'+esc(a.contact)+' · '+esc(a.id)+'</small></div></div></td><td>'+esc(a.concern)+'</td><td>'+statusTag(a.status)+'</td>'+(compact?'':'<td>'+esc(a.source)+'</td>')+'<td><button class="ad-link-btn" data-demo-id="'+esc(a.id)+'">View details</button></td></tr>').join('')+'</tbody></table></div>';
+}
+function overviewMarkup(){
+ const rows=demoRows(),count=s=>rows.filter(a=>a.status===s).length;
+ return '<div class="ad-welcome"><div class="ad-welcome-copy"><span class="ad-kicker">PRACTICE WORKSPACE</span><h1>Good to have you here.</h1><p>Manage the patient-facing experience, keep procedures current and organise consultation requests.</p><div class="ad-actions">'+adLink('Manage appointments','#admin/appointments','appointments',true)+adLink('Edit website','#admin/homepage','edit')+'</div></div><div class="ad-welcome-photo"><img src="assets/editorial-face-assessment.webp" alt="Illustrative clinical consultation"><div><span>WEBSITE EXPERIENCE</span><strong>Artistry meets anatomy.</strong></div></div></div>'+
+ '<div class="ad-section-label"><h2>Workspace snapshot</h2><span>Demo records and local content</span></div><div class="ad-stats">'+adStat('Sample enquiries',rows.length,'Appointment workflow preview','appointments','#admin/appointments')+adStat('New requests',count('New'),'Awaiting follow-up · sample','bell','#admin/appointments')+adStat('Procedures',procedures.length,'Website catalogue','procedures','#admin/procedures')+adStat('Media assets',mediaCatalog.length,'Built-in and uploaded images','media','#admin/media')+'</div>'+
+ '<div class="ad-dashboard-grid">'+adPanel('Recent appointment enquiries','Fictional sample records for workflow testing.',appointmentTable(rows.slice(0,4),true),adLink('View all','#admin/appointments'))+adPanel('Quick actions','Daily content management.','<div class="ad-quick">'+[['homepage','Homepage & hero','Edit headline, slides and imagery'],['procedures','Procedure pages','Manage service descriptions and images'],['media','Image manager','Upload, replace and publish visuals'],['settings','Popup settings','Adjust booking prompt timing']].map(([id,title,sub])=>'<a href="#admin/'+id+'"><span class="ad-quick-icon">'+aIcon(id)+'</span><div><strong>'+title+'</strong><small>'+sub+'</small></div><b>›</b></a>').join('')+'</div>')+'</div>';
+}
+function appointmentsMarkup(){
+ const rows=demoRows();
+ return '<div class="ad-notice">'+aIcon('check')+'<div><strong>Appointment management demo</strong><p>These are fictional examples only. The booking form does not send or store patient information, and no real calls or messages are triggered.</p></div></div><div class="ad-stats">'+['New','Contacted','Scheduled','Completed'].map(s=>adStat(s,rows.filter(a=>a.status===s).length,'Sample requests','appointments','#admin/appointments')).join('')+'</div>'+
+ adPanel('Appointment enquiries','Search, filter and review the sample workflow.','<div class="ad-toolbar"><label class="ad-search">'+aIcon('search')+'<input id="adAppointmentSearch" placeholder="Search by patient, concern or ID" aria-label="Search sample enquiries"></label>'+adSelect('Status','adAppointmentFilter',[{value:'All',label:'All statuses'},...allStatuses.map(s=>({value:s,label:s}))],'All')+'</div><div id="adAppointmentTable">'+appointmentTable(rows)+'</div><div id="adEnquiryDetail" hidden></div>');
+}
+function bindAppointments(){
+ const box=$('#adAppointmentTable');
+ function update(){const q=$('#adAppointmentSearch').value.toLowerCase(),status=$('#adAppointmentFilter').value;const rows=demoRows().filter(a=>(status==='All'||a.status===status)&&[a.name,a.id,a.concern,a.source].some(v=>v.toLowerCase().includes(q)));box.innerHTML=appointmentTable(rows)}
+ $('#adAppointmentSearch').oninput=update;$('#adAppointmentFilter').onchange=update;
+ function show(id){const a=demoRows().find(r=>r.id===id);if(!a)return;selectedDemoId=id;const detail=$('#adEnquiryDetail');detail.hidden=false;detail.innerHTML='<div class="ad-detail-head"><div><span class="ad-kicker">SAMPLE ENQUIRY · '+esc(a.id)+'</span><h3>'+esc(a.name)+'</h3></div><button class="ad-btn" id="adCloseDetail">Close</button></div><div class="ad-detail-grid"><div><small>Contact</small><strong>'+esc(a.contact)+'</strong></div><div><small>Concern</small><strong>'+esc(a.concern)+'</strong></div><div><small>Age</small><strong>'+esc(a.age)+'</strong></div><div><small>Preferred appointment</small><strong>'+esc(a.date)+'</strong></div></div>'+adSelect('Workflow status','adEnquiryStatus',allStatuses.map(s=>({value:s,label:s})),a.status)+'<div class="ad-actions">'+adButton('Save status','check',true,'id="adSaveStatus"')+'</div><p class="ad-subtle">Changes affect fictional demo records only.</p>';$('#adCloseDetail').onclick=()=>{selectedDemoId=null;detail.hidden=true};$('#adSaveStatus').onclick=()=>{appointmentChanges[id]=$('#adEnquiryStatus').value;try{localStorage.setItem(demoAppointmentStorage,JSON.stringify(appointmentChanges))}catch{};renderAdminWorkspace('appointments');adToast('Sample enquiry status updated.');};detail.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ box.onclick=e=>{const b=e.target.closest('[data-demo-id]');if(b)show(b.dataset.demoId)};
+ if(selectedDemoId)show(selectedDemoId);
+}
+function homepageMarkup(){
+ const feature=settings.feature;
+ return '<div class="ad-edit-layout">'+adPanel('Hero content','The main editorial message and carousel controls.',adField('Hero headline · one line per row','adHeroTitle',settings.title,{area:true,rows:3,max:100})+adField('Supporting copy','adHeroCopy',settings.copy,{area:true,rows:3,max:180})+adSelect('Starting specialty','adHeroFeature',features.map((f,i)=>({value:i,label:f.category})),feature)+adField('Slideshow interval (seconds)','adHeroInterval',settings.interval,{type:'number',min:6,maxValue:20})+'<div class="ad-actions">'+adButton('Save homepage','check',true,'id="adSaveHomepage"')+adLink('View website','#home','external')+'</div>')+
+ adPanel('Live preview','Preview the editable hero before saving.','<div class="ad-hero-mini"><div class="ad-hero-mini-copy"><span>THE ART &amp; SCIENCE OF SURGERY</span><strong id="adHeroPreviewTitle">'+esc(settings.title.replace(/\n/g,' '))+'</strong><p id="adHeroPreviewCopy">'+esc(settings.copy)+'</p><small>Explore procedures</small></div><img id="adHeroPreviewPhoto" src="assets/'+placement('hero|'+feature+'|photo',settings.heroImages[feature]?.photo,features[feature].photo)+'" alt="Hero preview"></div><p class="ad-subtle">The original homepage layout and animation remain unchanged.</p>')+'</div>'+
+ adPanel('Specialty slide imagery','Choose from the approved clinical media collection.','<div class="ad-slide-grid">'+features.map((f,i)=>'<article class="ad-slide-card"><img id="adHeroPhoto'+i+'" src="assets/'+placement('hero|'+i+'|photo',settings.heroImages[i]?.photo,f.photo)+'" alt="'+esc(f.category)+' slide"><div><h3>'+esc(f.category)+'</h3>'+adSelect('Main image','adHeroMain'+i,mediaOptions(f.category),placement('hero|'+i+'|photo',settings.heroImages[i]?.photo,f.photo))+adSelect('Featured inset','adHeroInset'+i,mediaOptions(f.category),placement('hero|'+i+'|inset',settings.heroImages[i]?.inset,f.inset))+'</div></article>').join('')+'</div><div class="ad-actions">'+adButton('Save slide imagery','check',true,'id="adSaveSlides"')+'</div>');
+}
+function bindHomepage(){
+ const preview=()=>{$('#adHeroPreviewTitle').textContent=$('#adHeroTitle').value.replace(/\n/g,' ');$('#adHeroPreviewCopy').textContent=$('#adHeroCopy').value;const n=Number($('#adHeroFeature').value);$('#adHeroPreviewPhoto').src='assets/'+validMedia($('#adHeroMain'+n).value,features[n].photo)};
+ ['adHeroTitle','adHeroCopy','adHeroFeature'].forEach(id=>$('#'+id).addEventListener('input',preview));
+ features.forEach((f,i)=>{$('#adHeroMain'+i).onchange=()=>{$('#adHeroPhoto'+i).src='assets/'+$('#adHeroMain'+i).value;preview()}});
+ $('#adSaveHomepage').onclick=()=>{const title=$('#adHeroTitle').value.trim(),copy=$('#adHeroCopy').value.trim();if(!title||!copy){adToast('Please enter a headline and supporting copy.','warning');return;}settings={...settings,title,copy,feature:Number($('#adHeroFeature').value),interval:Math.max(6,Math.min(20,Number($('#adHeroInterval').value)||10))};setHeading();showSlide(settings.feature,false);adSave('Homepage updated.')};
+ $('#adSaveSlides').onclick=async()=>{const b=$('#adSaveSlides');b.disabled=true;try{await saveSharedMedia(Object.fromEntries(features.flatMap((f,i)=>[['hero|'+i+'|photo',$('#adHeroMain'+i).value],['hero|'+i+'|inset',$('#adHeroInset'+i).value]])));adToast('Specialty imagery saved to the website.')}catch(e){adToast(e.message,'warning')}finally{b.disabled=false}};
+}
+function procedureMarkup(){
+ return '<div class="ad-edit-layout ad-procedure-layout">'+adPanel('Procedure catalogue','Select a procedure to edit its content.','<label class="ad-search">'+aIcon('search')+'<input id="adProcedureSearch" aria-label="Search procedures" placeholder="Find a procedure"></label><div class="ad-procedure-list" id="adProcedureList"></div>')+adPanel('Procedure editor','Edit the page content and card photography.','<div id="adProcedureEditor"></div>')+'</div>';
+}
+function bindProcedures(){
+ const list=$('#adProcedureList'),editor=$('#adProcedureEditor');
+ function renderList(){const q=$('#adProcedureSearch').value.toLowerCase();const rows=procedures.filter(p=>[p.title,p.category].some(v=>v.toLowerCase().includes(q)));list.innerHTML=rows.map(p=>'<button class="ad-proc-row '+(p.id===selectedProcedureId?'ad-active':'')+'" data-procedure-id="'+esc(p.id)+'"><img src="assets/'+p.image+'" alt=""><div><strong>'+esc(p.title)+'</strong><small>'+esc(p.category)+'</small></div>'+aIcon('edit',16)+'</button>').join('')||'<div class="ad-empty">No matching procedures.</div>'}
+ function edit(id){selectedProcedureId=id;const p=getProcedure(id);if(!p)return;renderList();editor.innerHTML='<div class="ad-current-proc"><img id="adProcPhoto" src="assets/'+p.image+'" alt="'+esc(p.title)+' preview"><div><span class="ad-kicker">'+esc(p.category)+'</span><h3>'+esc(p.title)+'</h3><span class="ad-status ad-scheduled">Visible in preview</span></div></div>'+adField('Procedure title','adProcTitle',p.title,{max:100})+adField('Short description','adProcSubtitle',p.subtitle,{max:180})+adField('Full description','adProcDesc',p.description,{area:true,rows:4,max:850})+adSelect('Card image','adProcImage',mediaOptions(p.category),p.image)+adSelect('Detail page hero','adProcHero',mediaOptions(p.category),p.hero||p.image)+'<div class="ad-actions">'+adButton('Save procedure','check',true,'id="adSaveProcedure"')+adLink('View page','#procedure/'+p.id,'external')+'</div>';
+ $('#adProcImage').onchange=()=>$('#adProcPhoto').src='assets/'+$('#adProcImage').value;
+ $('#adSaveProcedure').onclick=async()=>{const title=$('#adProcTitle').value.trim(),subtitle=$('#adProcSubtitle').value.trim(),description=$('#adProcDesc').value.trim();if(!title||!subtitle||!description){adToast('Complete the title, short description and full description.','warning');return;}const b=$('#adSaveProcedure');b.disabled=true;try{await saveSharedMedia({['proc|'+id+'|image']:$('#adProcImage').value,['proc|'+id+'|hero']:$('#adProcHero').value});settings.edits[id]={...settings.edits[id],title,subtitle,description};applyEdits();renderGrid();renderCurated();showSlide(activeSlide,false);saveSettings();if(routeView==='admin'&&activeAdminPage==='procedures')edit(id);adToast('Procedure photos saved to website; text saved in this browser.')}catch(e){adToast(e.message,'warning')}finally{b.disabled=false}};}
+
+ list.onclick=e=>{const el=e.target.closest('[data-procedure-id]');if(el)edit(el.dataset.procedureId)};
+ $('#adProcedureSearch').oninput=renderList;edit(selectedProcedureId);
+}
+function mediaMarkup(){
+ const slots=mediaSlots(),ready=mediaState==='ready',count=siteMedia.uploads.length;
+ const status=ready?'<span class="ad-status ad-scheduled">Cloud storage connected</span>':mediaState==='loading'?'<span class="ad-status ad-contacted">Connecting to storage</span>':'<span class="ad-status ad-new">Storage unavailable</span>';
+ const intro='<div class="ad-media-intro"><div><span class="ad-kicker">WEBSITE IMAGE MANAGEMENT</span><h2>Your website, your imagery.</h2><p>Upload your own photos, choose their placements and save them to the website. Updates are shared across devices.</p></div><div class="ad-media-summary"><div><strong id="adUploadCount">'+count+'</strong><span>Uploaded images</span></div><div><strong>'+slots.length+'</strong><span>Image placements</span></div>'+status+'</div></div>';
+ const error=mediaState==='error'?'<div class="ad-notice">'+aIcon('media')+'<div><strong>Could not connect to media storage</strong><p>'+esc(mediaFailure)+'</p>'+adButton('Retry connection','',false,'id="adMediaRetry"')+'</div></div>':'';
+ const upload=adPanel('Upload new photo','JPG, PNG or WebP · up to 8 MB each','<form id="adMediaUpload" class="ad-upload-form"><label class="ad-upload-drop" id="adUploadDrop"><input type="file" id="adUploadFile" accept="image/jpeg,image/png,image/webp" aria-label="Choose image to upload" '+(ready?'':'disabled')+'><img id="adUploadPreview" alt="Selected photo preview" hidden><div id="adUploadPrompt"><span class="ad-upload-icon">'+aIcon('plus',27)+'</span><strong>Click to upload or drag & drop</strong><small>Choose a photo from your device</small></div></label><div class="ad-upload-file" id="adUploadFileName">No photo selected</div>'+adField('Image name (optional)','adUploadName','',{max:120})+adSelect('Category','adUploadCategory',['Custom','Face','Body','Reconstructive','Hair & skin','Care journey','Doctor portrait','Website branding'].map(v=>({value:v,label:v})),'Custom')+'<button type="submit" id="adUploadSubmit" class="ad-btn ad-primary" '+(ready?'':'disabled')+'>'+aIcon('plus',17)+' Upload to library</button><p class="ad-subtle">Only upload images you have permission to use. Avoid identifiable patient photos without appropriate consent.</p></form>',status);
+ const assignment=adPanel('Change a website image','Select a placement, then choose the replacement.','<div class="ad-field"><label for="adPlacementGroup">Website section</label><select id="adPlacementGroup">'+[...new Set(slots.map(s=>s.group))].map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></div><div id="adPlacementSelect"></div><div class="ad-image-compare"><div><span>CURRENT ON WEBSITE</span><img id="adCurrentImage" alt="Current image"></div><div><span>REPLACEMENT PREVIEW</span><img id="adReplacementImage" alt="Selected replacement"></div></div>'+adSelect('Choose replacement from library','adReplacementFile',mediaCatalog.map(m=>({value:m.file,label:m.name})),activeSlotImage(slots[0]))+'<div class="ad-actions">'+adButton('Save to website','check',true,'id="adPublishImage" '+(ready?'':'disabled'))+adButton('Use original image','',false,'id="adRestoreImage"')+'</div><p class="ad-subtle" id="adPlacementNote">Choose a new image, review the preview, then save your changes.</p>');
+ const gallery=adPanel('Image library','Browse, search and select any built-in or uploaded image.','<div class="ad-toolbar"><label class="ad-search">'+aIcon('search')+'<input id="adMediaSearch" placeholder="Search images by name or category" aria-label="Search media"></label>'+adSelect('Filter','adMediaFilter',[{value:'All',label:'All images'},...['Upload','Hero','Procedure','Clinical','Profile','Brand'].map(v=>({value:v,label:v==='Upload'?'My uploads':v}))],'All')+'</div><div id="adMediaGrid" class="ad-media-grid"></div>',adLink('View website','#home','external'));
+ return intro+error+'<div class="ad-edit-layout ad-media-layout">'+upload+assignment+'</div>'+gallery;
+}
+function bindMedia(){
+ const grid=$('#adMediaGrid'),form=$('#adMediaUpload'),fileInput=$('#adUploadFile'),drop=$('#adUploadDrop'),slots=mediaSlots(),group=$('#adPlacementGroup'),replace=$('#adReplacementFile');let file=null,objectUrl=null,selectedSlot=slots[0],busy=false;
+ function gallery(){const q=$('#adMediaSearch').value.toLowerCase(),f=$('#adMediaFilter').value;const items=mediaCatalog.filter(m=>(f==='All'||m.type===f)&&[m.name,m.category,m.type].some(v=>String(v).toLowerCase().includes(q)));grid.innerHTML=items.map(m=>'<article class="ad-media-card '+(replace.value===m.file?'ad-media-selected':'')+'"><img src="'+mediaUrl(m.file)+'" alt="'+esc(m.name)+'" loading="lazy"><div><strong title="'+esc(m.name)+'">'+esc(m.name)+'</strong><span>'+esc(m.type==='Upload'?'My upload':m.type)+' · '+esc(m.category)+'</span><button class="ad-btn ad-use-image" data-media-file="'+m.file+'">'+(replace.value===m.file?'Selected for placement':'Use this image')+'</button></div></article>').join('')||'<div class="ad-empty">No matching images. Upload your first photo or change the filter.</div>'}
+ function selected(){const image=activeSlotImage(selectedSlot);$('#adCurrentImage').src=mediaUrl(image);replace.value=image;$('#adReplacementImage').src=mediaUrl(image);$('#adPublishImage').disabled=mediaState!=='ready'||busy;$('#adRestoreImage').disabled=mediaState!=='ready'||busy;$('#adPlacementNote').textContent=siteMedia.placements[selectedSlot.key]?'Published image · saved to the website.':'Default or existing preview image.';gallery()}
+ function selectGroup(){const options=slots.filter(s=>s.group===group.value);$('#adPlacementSelect').innerHTML=adSelect('Image placement','adPlacementSlot',options.map(s=>({value:s.key,label:s.label})),options[0].key);selectedSlot=options[0];$('#adPlacementSlot').onchange=()=>{selectedSlot=slots.find(s=>s.key===$('#adPlacementSlot').value);selected()};selected()}
+ function choose(ref){replace.value=ref;$('#adReplacementImage').src=mediaUrl(ref);$('#adPlacementNote').textContent=ref===activeSlotImage(selectedSlot)?'This image is already shown in the selected placement.':'Ready to save — replacement not yet published.';gallery()}
+ function repopulate(){replace.innerHTML=mediaCatalog.map(m=>'<option value="'+m.file+'">'+esc(m.name)+'</option>').join('')}
+ group.onchange=selectGroup;replace.onchange=()=>choose(replace.value);
+ grid.onclick=e=>{const b=e.target.closest('[data-media-file]');if(!b)return;choose(b.dataset.mediaFile);$('#adPlacementSelect').scrollIntoView({behavior:'smooth',block:'center'})};
+ $('#adMediaSearch').oninput=gallery;$('#adMediaFilter').onchange=gallery;
+ function setFile(f){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;file=null;$('#adUploadPreview').hidden=true;$('#adUploadPrompt').hidden=false;$('#adUploadFileName').textContent='No photo selected';if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8*1024*1024||!f.size){fileInput.value='';adToast('Choose a JPG, PNG or WebP photo smaller than 8 MB.','warning');return}file=f;objectUrl=URL.createObjectURL(file);$('#adUploadPreview').src=objectUrl;$('#adUploadPreview').hidden=false;$('#adUploadPrompt').hidden=true;$('#adUploadFileName').textContent=f.name+' · '+(f.size/1024/1024).toFixed(2)+' MB';if(!$('#adUploadName').value)$('#adUploadName').value=f.name.replace(/\.[^.]+$/,'')}
+ fileInput.onchange=()=>setFile(fileInput.files[0]);drop.ondragover=e=>{e.preventDefault();drop.classList.add('ad-dragover')};drop.ondragleave=()=>drop.classList.remove('ad-dragover');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('ad-dragover');if(mediaState==='ready')setFile(e.dataTransfer.files[0])};
+ form.onsubmit=async e=>{e.preventDefault();if(!file){adToast('Choose an image first.','warning');return}if(busy)return;const b=$('#adUploadSubmit');busy=true;b.disabled=true;b.textContent='Uploading…';try{const body=new FormData();body.append('file',file);body.append('name',$('#adUploadName').value||file.name);body.append('category',$('#adUploadCategory').value);const data=await mediaRequest('/api/media/upload',{method:'POST',body});useSiteMedia(data);if(!form.isConnected)return;repopulate();$('#adUploadCount').textContent=String(siteMedia.uploads.length);fileInput.value='';setFile(null);$('#adUploadName').value='';$('#adMediaFilter').value='Upload';$('#adMediaSearch').value='';choose(data.uploaded);adToast('Photo uploaded. Choose the placement and save to website.')}catch(e){adToast(e.message,'warning')}finally{busy=false;b.disabled=false;b.innerHTML=aIcon('plus',17)+' Upload to library'}};
+ async function publish(ref){if(busy)return;const b=$('#adPublishImage'),key=selectedSlot.key;busy=true;b.disabled=true;b.textContent='Saving…';try{await saveSharedMedia({[key]:ref});if(form.isConnected){selected();adToast('Image saved to website — visible across devices.')}}catch(e){adToast(e.message,'warning')}finally{busy=false;b.disabled=mediaState!=='ready';if(form.isConnected)$('#adRestoreImage').disabled=mediaState!=='ready';b.innerHTML=aIcon('check',17)+' Save to website'}}
+ $('#adPublishImage').onclick=()=>publish(replace.value);$('#adRestoreImage').onclick=()=>choose(selectedSlot.fallback);
+ if($('#adMediaRetry'))$('#adMediaRetry').onclick=()=>{mediaState='loading';renderAdminWorkspace('media');loadSiteMedia()};
+ selectGroup();
+}
+function faqMarkup(){return adPanel('Patient FAQs','Edit the frequently asked questions displayed on the website.','<div id="adFaqList"></div><div class="ad-actions">'+adButton('Add question','plus',false,'id="adAddFaq"')+adButton('Save FAQs','check',true,'id="adSaveFaq"')+adLink('View FAQs','#faqs','external')+'</div>')}
+function bindFaqs(){
+ let draft=settings.faqs.map(f=>({...f}));
+ const list=$('#adFaqList');
+ // Use scoped DOM queries to avoid other admin inputs.
+ function render(){list.innerHTML=draft.map((f,i)=>'<article class="ad-faq-item"><div class="ad-detail-head"><span class="ad-kicker">QUESTION '+String(i+1).padStart(2,'0')+'</span><button class="ad-link-btn" data-remove-faq="'+i+'">Remove</button></div>'+adField('Question','adFaqQ'+i,f.q,{max:180})+adField('Answer','adFaqA'+i,f.a,{area:true,rows:3,max:900})+'</article>').join('')}
+ function read(){draft=Array.from(list.querySelectorAll('.ad-faq-item')).map(el=>({q:el.querySelector('input').value,a:el.querySelector('textarea').value}))}
+ list.onclick=e=>{const b=e.target.closest('[data-remove-faq]');if(!b)return;read();draft.splice(Number(b.dataset.removeFaq),1);render()};
+ $('#adAddFaq').onclick=()=>{read();draft.push({q:'',a:''});render();list.lastElementChild.querySelector('input').focus()};
+ $('#adSaveFaq').onclick=()=>{read();if(!draft.length||draft.some(f=>!f.q.trim()||!f.a.trim())){adToast('Keep at least one question and complete each answer.','warning');return;}settings.faqs=draft.map(f=>({q:f.q.trim(),a:f.a.trim()}));renderFAQs();adSave('FAQs updated.')};
+ render();
+}
+function profileMarkup(){const p=settings.profile;return '<div class="ad-edit-layout">'+adPanel('Doctor profile','Edit the professional title and about-section copy.',adField('Professional designation','adProfileRole',p.role,{max:180})+adField('Biography','adProfileBio',p.bio,{area:true,rows:6,max:1500})+'<div class="ad-actions">'+adButton('Save profile','check',true,'id="adSaveProfile"')+adLink('View about section','#about','external')+'</div>')+adPanel('Clinic contact','Update the displayed contact and phone links.',adField('Clinic / hospital location','adClinic',p.clinic,{max:200})+adField('Clinic phone (with country code)','adClinicPhone',p.phone,{max:24,type:'tel'})+'<div class="ad-profile-photo"><img src="assets/'+placement('section|doctor',null,'doctor.webp')+'" alt="Dr. Samik Sharma"><div><strong>Dr. Samik Sharma</strong><small>Current website portrait</small></div></div><div class="ad-actions">'+adButton('Save contact details','check',true,'id="adSaveContact"')+'</div>')+'</div>'}
+function bindProfile(){
+ $('#adSaveProfile').onclick=()=>{const role=$('#adProfileRole').value.trim(),bio=$('#adProfileBio').value.trim();if(!role||!bio){adToast('Complete both profile fields.','warning');return;}settings.profile={...settings.profile,role,bio};applyProfile();adSave('Doctor profile updated.')};
+ $('#adSaveContact').onclick=()=>{const clinic=$('#adClinic').value.trim(),phone=$('#adClinicPhone').value.trim();if(!clinic||!/^\+?[0-9 ()-]+$/.test(phone)||phone.replace(/\D/g,'').length<7||phone.replace(/\D/g,'').length>15){adToast('Enter a valid clinic location and phone.','warning');return;}settings.profile={...settings.profile,clinic,phone};applyProfile();adSave('Contact details updated.')};
+}
+function settingsMarkup(){return '<div class="ad-edit-layout">'+adPanel('Appointment popup','Control the automatic consultation prompt.','<label class="ad-switch-row"><div><strong>Show automatically on entry</strong><p>Opens once during each page visit.</p></div><input id="adPopupEnabled" type="checkbox" '+(settings.popupEnabled?'checked':'')+'></label>'+adField('Delay after entry (seconds)','adPopupDelay',settings.popupDelay,{type:'number',min:1,maxValue:30})+'<div class="ad-actions">'+adButton('Save settings','check',true,'id="adSaveSettings"')+'</div>')+adPanel('Preview environment','Account and data handling.','<div class="ad-setting-item"><span class="ad-status ad-scheduled">Owner-private site</span><p>Access is controlled by the private website preview. This is not a separate production admin login.</p></div><div class="ad-setting-item"><strong>Content storage</strong><p>Image changes are saved to the website. Other content edits are saved locally in this browser.</p></div><div class="ad-setting-item"><strong>Patient data</strong><p>Appointment forms still do not submit or store patient details. Media uploads are stored separately.</p></div><div class="ad-actions">'+adButton('Reset content preview','',false,'id="adResetContent"')+'</div>')+'</div>'}
+function bindSettings(){
+ $('#adSaveSettings').onclick=()=>{settings.popupEnabled=$('#adPopupEnabled').checked;settings.popupDelay=Math.max(1,Math.min(30,Number($('#adPopupDelay').value)||3));clearTimeout(bookingAutoTimer);bookingAutoTimer=null;adSave('Popup settings updated.')};
+ $('#adResetContent').onclick=()=>{if(!confirm('Reset local text and design preview settings? Published media placements and sample enquiry statuses will be preserved.'))return;settings={...defaultSettings,edits:{},heroImages:{},profile:{...defaultSettings.profile},faqs:DEFAULT_FAQS.map(f=>({...f}))};try{localStorage.removeItem(STORAGE)}catch{}applyEdits();setHeading();renderCurated();renderGrid();renderFAQs();applyProfile();showSlide(settings.feature,false);renderAdminWorkspace('settings');adToast('Local content preview restored.')};
+}
+const adminPageBuilders={overview:overviewMarkup,appointments:appointmentsMarkup,homepage:homepageMarkup,procedures:procedureMarkup,media:mediaMarkup,faqs:faqMarkup,profile:profileMarkup,settings:settingsMarkup};
+const adminPageBinders={appointments:bindAppointments,homepage:bindHomepage,procedures:bindProcedures,media:bindMedia,faqs:bindFaqs,profile:bindProfile,settings:bindSettings};
+function renderAdminWorkspace(section='overview'){
+ if(!Object.hasOwn(adminPageBuilders,section))section='overview';activeAdminPage=section;
+ const title=adminSections.find(x=>x[0]===section)[1];
+ const descriptions={overview:'Manage your website and consultation workflow.',appointments:'Review requests and organise follow-ups.',homepage:'Manage the first impression of your practice.',procedures:'Edit the content and media of your surgery pages.',media:'Upload, preview and publish the website’s imagery.',faqs:'Manage patient education and frequently asked questions.',profile:'Maintain your professional information and clinic details.',settings:'Manage website and consultation popup behaviour.'};
+ const groups=['Workspace','Website content','Configuration'];
+ $('#adminView').innerHTML='<div class="ad-shell"><aside class="ad-sidebar"><a class="ad-brand" href="#admin"><img class="ad-brand-mark" src="assets/'+placement('section|logo',null,'ss-aesthetics-logo.svg')+'" alt="SS Aesthetics"><div><strong>Samik Sharma</strong><small>Practice Studio</small></div></a><div class="ad-side-label">ADMIN WORKSPACE</div><nav class="ad-nav" aria-label="Admin navigation">'+groups.map(g=>'<div class="ad-nav-group"><span>'+esc(g)+'</span>'+adminSections.filter(x=>x[2]===g).map(([id,label])=>'<a href="#admin/'+id+'" class="'+(id===section?'ad-nav-active':'')+'" '+(id===section?'aria-current="page"':'')+'>'+aIcon(id,19)+'<span>'+esc(label)+'</span></a>').join('')+'</div>').join('')+'</nav><div class="ad-side-bottom"><div class="ad-preview-label"><i></i> Private design preview</div><a href="#home" class="ad-public-link">'+aIcon('external',18)+' View website</a></div></aside><div class="ad-main"><div class="ad-topbar"><div class="ad-top-left"><button class="ad-mobile-toggle" id="adMenuToggle" aria-expanded="false" aria-label="Toggle admin navigation">'+aIcon('menu')+'</button><span class="ad-breadcrumb">Practice Studio <b>/</b> '+esc(title)+'</span></div><div class="ad-top-right"><span class="ad-mode-pill">Preview mode</span>'+adLink('View website','#home','external')+'<span class="ad-owner-avatar" title="Practice admin">SS</span></div></div><div class="ad-content"><div class="ad-page-head"><div><span class="ad-kicker">PRACTICE MANAGEMENT</span><h1>'+esc(title)+'</h1><p>'+esc(descriptions[section])+'</p></div>'+(section==='overview'?'<span class="ad-today">'+aIcon('clock',17)+' '+esc(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))+'</span>':'')+'</div>'+adminPageBuilders[section]()+'<p class="ad-bottom-note">Private admin design preview · Images saved to website · Text edits remain browser-local · Appointment records are fictional</p></div></div><div id="adToast" role="status" class="ad-toast" hidden></div></div>';
+ $('#adMenuToggle').onclick=()=>{const open=$('.ad-shell').classList.toggle('ad-menu-open');$('#adMenuToggle').setAttribute('aria-expanded',String(open))};
+ if(section==='overview')$$('[data-demo-id]').forEach(b=>b.onclick=()=>{selectedDemoId=b.dataset.demoId;location.hash='admin/appointments'});
+ if(adminPageBinders[section])adminPageBinders[section]();
+}
